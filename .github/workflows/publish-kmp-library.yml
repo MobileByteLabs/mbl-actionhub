@@ -303,6 +303,15 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
+      # Cap concurrent macOS runners. Each module publishes on its own `macos-15` runner, but
+      # GitHub-hosted macOS has a low per-account concurrency cap (~5). Requesting one runner per
+      # module (16+ at once) means most can't be acquired → GitHub CANCELS them ("job not acquired
+      # by Runner of type hosted"), the run concludes failure with cancelled legs and ZERO failed
+      # steps, and the release needs repeated `rerun --failed` rounds (each lands only ~cap modules).
+      # Capping to 4 keeps every batch within the hosted cap so legs are always acquirable and never
+      # cancelled — the release completes in ONE attempt (batched). With fail-fast:false above, a
+      # genuinely-failing leg (e.g. a Central Portal upload timeout) fails ALONE and reruns alone.
+      max-parallel: 4
       matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
 
     steps:
