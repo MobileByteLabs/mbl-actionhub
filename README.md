@@ -211,7 +211,8 @@ Apache 2.0
 
 Every job picks its runner in this order:
 
-1. an explicit input from the caller (e.g. `runner_pool_mac: '["self-hosted","macOS"]'`), else
+1. an explicit input from the caller (e.g. `runner_pool_mac: '["self-hosted","macOS"]'`; `mac-runner: 'macos-15-intel'` on
+   `ci-kmp-library` and `publish-kmp-library`), else
 2. the configuration variable **`CI_RUNNER_LINUX`** / **`CI_RUNNER_MAC`** / **`CI_RUNNER_WINDOWS`**, else
 3. the label pinned in the workflow today.
 
@@ -222,3 +223,6 @@ the same one edit. With no variable set, nothing changes.
 
 `CI_RUNNER_MAC` must name an image whose Xcode can build your iOS targets. Change images in a quiet window: run one
 PR check on the new image first, because a new image is also a new toolchain.
+
+A pull request from a **fork** did not pick the variable up (PayCraft, 2027-01-01: `CI_RUNNER_MAC` was set and the
+fork's pull request still ran on `macos-15`). Pass `mac-runner` as an input there; an input always reaches the job.

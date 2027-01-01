@@ -57,6 +57,10 @@ on:
         description: 'Compile the Apple targets (iOS/macOS/tvOS/watchOS) on a macOS runner — compile only, no framework linking'
         type: boolean
         default: true
+      mac-runner:
+        description: 'Runner label for the macOS jobs (e.g. macos-15-intel). Wins over the CI_RUNNER_MAC variable. An input is what reaches a pull request from a fork: with CI_RUNNER_MAC set on the calling repository, a fork pull request still ran on the default image (PayCraft, 2027-01-01).'
+        type: string
+        default: ''
       compile-timeout-minutes:
         description: 'Timeout for the Compile All Targets job. It compiles every CHANGED module for every KMP target, so a PR touching most of a large library can exceed the default; raise it there rather than splitting the PR.'
         type: number
@@ -275,7 +279,7 @@ jobs:
       always() &&
       needs.quality.result != 'failure' &&
       needs.detect-changes.outputs.modules != 'NONE'
-    runs-on: ${{ vars.CI_RUNNER_MAC || 'macos-15' }}
+    runs-on: ${{ inputs.mac-runner || vars.CI_RUNNER_MAC || 'macos-15' }}
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -490,7 +494,7 @@ jobs:
       inputs.run-apple-compile &&
       needs.detect-changes.outputs.modules != 'NONE' &&
       needs.test-jvm.result != 'failure'
-    runs-on: ${{ vars.CI_RUNNER_MAC || 'macos-15' }}
+    runs-on: ${{ inputs.mac-runner || vars.CI_RUNNER_MAC || 'macos-15' }}
     timeout-minutes: ${{ inputs.compile-timeout-minutes }}
     steps:
       - name: Checkout
