@@ -118,6 +118,10 @@ on:
         description: 'Also publish to the Gradle Plugin Portal after Maven Central. Requires GRADLE_PUBLISH_KEY and GRADLE_PUBLISH_SECRET secrets.'
         type: boolean
         default: false
+      mac-runner:
+        description: 'Runner label for the macOS publish job (e.g. macos-15-intel). Wins over the CI_RUNNER_MAC variable.'
+        type: string
+        default: ''
       aggregate-publish:
         description: |
           Publish ALL discovered module-pattern modules in ONE job on a single runner via the
@@ -317,7 +321,7 @@ jobs:
     name: Publish ${{ matrix.module }}@${{ matrix.version }}
     needs: [discover, quality, test-jvm]
     if: needs.discover.outputs.modules_list != ''
-    runs-on: ${{ vars.CI_RUNNER_MAC || 'macos-15' }}        # macOS required to publish iOS/macOS klibs
+    runs-on: ${{ inputs.mac-runner || vars.CI_RUNNER_MAC || 'macos-15' }}        # macOS required to publish iOS/macOS klibs
     timeout-minutes: 30
     permissions:
       contents: write
